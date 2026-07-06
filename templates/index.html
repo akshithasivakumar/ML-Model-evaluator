@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Evaluator — Upload Dataset</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --surface2: #eef1f8;
+            --border: rgba(99,130,180,0.15);
+            --border-bright: rgba(79,130,220,0.35);
+            --accent: #3b7ef8;
+            --accent2: #7c5cfc;
+            --accent3: #10b880;
+            --accent4: #f97316;
+            --text: #1a2340;
+            --text-muted: #5a6a8a;
+            --text-dim: #9aaac8;
+            --grid-line: rgba(79,130,220,0.06);
+            --shadow: 0 4px 24px rgba(59,126,248,0.08);
+            --shadow-hover: 0 12px 40px rgba(59,126,248,0.16);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg); color: var(--text);
+            font-family: 'DM Mono', monospace; min-height: 100vh; overflow-x: hidden;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+        .orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; }
+        .orb1 { width: 800px; height: 800px; top: -300px; left: -200px; background: radial-gradient(ellipse, rgba(59,126,248,0.08) 0%, transparent 70%); }
+        .orb2 { width: 600px; height: 600px; bottom: -200px; right: -100px; background: radial-gradient(ellipse, rgba(124,92,252,0.07) 0%, transparent 70%); }
+
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; height: 64px;
+            display: flex; align-items: center; padding: 0 40px;
+            background: rgba(244,246,251,0.9); backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border); z-index: 100; justify-content: space-between;
+        }
+        .nav-logo {
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem;
+            letter-spacing: -0.02em; color: var(--text);
+            display: flex; align-items: center; gap: 10px; text-decoration: none;
+        }
+        .nav-mark {
+            width: 28px; height: 28px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.6rem; font-weight: 800; color: #fff;
+        }
+        .live-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent3); box-shadow: 0 0 8px var(--accent3);
+            position: relative; display: inline-block;
+        }
+        .live-dot::after {
+            content: ''; position: absolute; inset: -4px; border-radius: 50%;
+            border: 1px solid var(--accent3); animation: pulse 1.5s ease-out infinite;
+        }
+        @keyframes pulse { 0%{transform:scale(1);opacity:.6;} 100%{transform:scale(1.7);opacity:0;} }
+
+        .page { position: relative; z-index: 1; padding-top: 64px; }
+        .hero {
+            min-height: calc(100vh - 64px);
+            display: flex; align-items: center; justify-content: center; padding: 60px 24px;
+        }
+        .hero-inner { max-width: 680px; width: 100%; }
+
+        .eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+        .eyebrow-line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border-bright), transparent); }
+        .tag { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-family: 'DM Mono', monospace; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+            background: rgba(59,126,248,0.08); border: 1px solid rgba(59,126,248,0.2);
+            border-radius: 6px; font-size: 0.75rem; color: var(--accent);
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif; font-weight: 800;
+            font-size: clamp(2.4rem, 6vw, 3.8rem); line-height: 1.05;
+            letter-spacing: -0.04em; color: var(--text); margin-bottom: 16px;
+        }
+        h1 span {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .sub { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 48px; max-width: 480px; }
+
+        /* Drop Zone */
+        .drop-zone {
+            position: relative;
+            background: var(--surface); border: 1.5px dashed var(--border-bright);
+            border-radius: 20px; padding: 56px 40px; text-align: center;
+            cursor: pointer; transition: all 0.3s ease; overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .drop-zone::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(ellipse at 50% 110%, rgba(59,126,248,0.05) 0%, transparent 70%);
+        }
+        .drop-zone:hover, .drop-zone.drag {
+            border-color: var(--accent); background: #f8faff;
+            box-shadow: var(--shadow-hover);
+        }
+        .drop-zone:hover .dz-ring { transform: scale(1.1); box-shadow: 0 0 32px rgba(59,126,248,0.25); }
+        .dz-ring {
+            width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 24px;
+            background: linear-gradient(135deg, rgba(59,126,248,0.1), rgba(124,92,252,0.1));
+            border: 1px solid rgba(59,126,248,0.25);
+            display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;
+        }
+        .dz-ring svg { width: 32px; height: 32px; stroke: var(--accent); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+        .dz-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--text); margin-bottom: 8px; }
+        .dz-sub { font-size: 0.78rem; color: var(--text-dim); margin-bottom: 28px; }
+        .dz-tags { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .dz-tag {
+            padding: 3px 10px; background: rgba(59,126,248,0.06);
+            border: 1px solid rgba(59,126,248,0.15); border-radius: 5px;
+            font-size: 0.7rem; color: var(--text-muted);
+        }
+        #file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+
+        .file-chosen {
+            display: none; align-items: center; gap: 12px;
+            background: rgba(16,184,128,0.06); border: 1px solid rgba(16,184,128,0.2);
+            border-radius: 10px; padding: 12px 16px; margin-top: 20px;
+        }
+        .file-chosen.show { display: flex; }
+        .fc-icon {
+            width: 36px; height: 36px; background: rgba(16,184,128,0.12); border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .fc-icon svg { stroke: var(--accent3); width: 18px; height: 18px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .fc-name { font-size: 0.82rem; color: var(--accent3); word-break: break-all; }
+        .fc-size { font-size: 0.7rem; color: var(--text-dim); margin-top: 2px; }
+
+        .submit-row { margin-top: 28px; }
+        .btn-submit {
+            width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 16px; border: none; border-radius: 12px; cursor: pointer;
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.04em;
+            background: linear-gradient(135deg, var(--accent), #1d4ed8); color: #fff;
+            box-shadow: 0 4px 20px rgba(59,126,248,0.35); transition: all 0.2s ease;
+        }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(59,126,248,0.45); }
+        .btn-submit svg { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+        .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
+        .feat {
+            padding: 20px; background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; transition: all 0.25s ease; box-shadow: var(--shadow);
+        }
+        .feat:hover { border-color: var(--border-bright); transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+        .feat-icon { font-size: 1.4rem; margin-bottom: 10px; }
+        .feat-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; color: var(--text); margin-bottom: 4px; }
+        .feat-desc { font-size: 0.72rem; color: var(--text-muted); line-height: 1.5; }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .fu { animation: fadeUp 0.6s ease both; }
+        .d1{animation-delay:.1s;} .d2{animation-delay:.2s;} .d3{animation-delay:.3s;} .d4{animation-delay:.4s;}
+
+        @media (max-width: 600px) { .features { grid-template-columns: 1fr; } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <nav>
+        <a href="/" class="nav-logo">
+            <div class="nav-mark">ML</div>
+            ML Evaluator
+        </a>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span class="live-dot"></span>
+            <span style="font-size:0.72rem;color:var(--text-muted);">Ready</span>
+        </div>
+    </nav>
+
+    <div class="page">
+        <section class="hero">
+            <div class="hero-inner">
+
+                <div class="eyebrow fu">
+                    <span class="tag">ML Evaluator v2.0</span>
+                    <div class="eyebrow-line"></div>
+                    <span class="chip">
+                        <span class="live-dot" style="width:6px;height:6px;box-shadow:none;"></span>
+                        READY
+                    </span>
+                </div>
+
+                <h1 class="fu d1">Evaluate any<br><span>ML dataset</span><br>instantly.</h1>
+                <p class="sub fu d2">Upload your CSV and get classification or regression metrics, diagnostics, confusion matrices, and AI-powered explanations — in seconds.</p>
+
+                <div class="fu d3">
+                    <form method="POST" enctype="multipart/form-data" id="upload-form">
+                        <div class="drop-zone" id="drop-zone">
+                            <input type="file" name="dataset" id="file-input" accept=".csv,.xlsx,.xls,.json" required>
+                            <div class="dz-ring">
+                                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </div>
+                            <div class="dz-title">Drop your dataset here</div>
+                            <div class="dz-sub">or click anywhere to browse files</div>
+                            <div class="dz-tags">
+                                <span class="dz-tag">.CSV</span>
+                                <span class="dz-tag">.XLSX</span>
+                                <span class="dz-tag">.XLS</span>
+                                <span class="dz-tag">.JSON</span>
+                            </div>
+                        </div>
+
+                        <div class="file-chosen" id="file-chosen">
+                            <div class="fc-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                            <div>
+                                <div class="fc-name" id="fc-name">—</div>
+                                <div class="fc-size" id="fc-size">—</div>
+                            </div>
+                        </div>
+
+                        <div class="submit-row">
+                            <button type="submit" class="btn-submit" id="submit-btn">
+                                <svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                Analyze Dataset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="features fu d4">
+                    <div class="feat"><div class="feat-icon">⚡</div><div class="feat-title">Auto ML Detection</div><div class="feat-desc">Automatically selects the best model for your data shape.</div></div>
+                    <div class="feat"><div class="feat-icon">🎯</div><div class="feat-title">Rich Diagnostics</div><div class="feat-desc">Identifies data quality issues, leakage, and imbalance.</div></div>
+                    <div class="feat"><div class="feat-icon">🧠</div><div class="feat-title">AI Explanations</div><div class="feat-desc">Plain-English breakdown of your results powered by AI.</div></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const input = document.getElementById('file-input');
+        const zone  = document.getElementById('drop-zone');
+        const box   = document.getElementById('file-chosen');
+        const name  = document.getElementById('fc-name');
+        const size  = document.getElementById('fc-size');
+
+        function fmt(b) { return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB'; }
+        function show(f) { name.textContent=f.name; size.textContent=fmt(f.size); box.classList.add('show'); }
+
+        input.addEventListener('change', () => { if(input.files[0]) show(input.files[0]); });
+        zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+        zone.addEventListener('drop', e => {
+            e.preventDefault(); zone.classList.remove('drag');
+            const f = e.dataTransfer.files[0];
+            if(f){ const dt=new DataTransfer(); dt.items.add(f); input.files=dt.files; show(f); }
+        });
+        document.getElementById('upload-form').addEventListener('submit', () => {
+            const b = document.getElementById('submit-btn');
+            b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Analyzing…';
+        });
+    </script>
+</body>
+</html>

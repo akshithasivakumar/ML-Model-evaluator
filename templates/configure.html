@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Evaluator — Configure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --surface2: #eef1f8;
+            --border: rgba(99,130,180,0.15);
+            --border-bright: rgba(79,130,220,0.35);
+            --accent: #3b7ef8;
+            --accent2: #7c5cfc;
+            --accent3: #10b880;
+            --accent4: #f97316;
+            --text: #1a2340;
+            --text-muted: #5a6a8a;
+            --text-dim: #9aaac8;
+            --shadow: 0 4px 24px rgba(59,126,248,0.08);
+            --shadow-hover: 0 12px 40px rgba(59,126,248,0.16);
+            --grid-line: rgba(79,130,220,0.06);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg); color: var(--text);
+            font-family: 'DM Mono', monospace; min-height: 100vh; overflow-x: hidden;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+        .orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; }
+        .orb1 { width: 800px; height: 800px; top: -300px; left: -200px; background: radial-gradient(ellipse, rgba(59,126,248,0.08) 0%, transparent 70%); }
+        .orb2 { width: 600px; height: 600px; bottom: -200px; right: -100px; background: radial-gradient(ellipse, rgba(124,92,252,0.07) 0%, transparent 70%); }
+
+        /* NAV */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; height: 64px;
+            display: flex; align-items: center; padding: 0 40px;
+            background: rgba(244,246,251,0.9); backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border); z-index: 100; justify-content: space-between;
+        }
+        .nav-logo {
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem;
+            letter-spacing: -0.02em; color: var(--text);
+            display: flex; align-items: center; gap: 10px; text-decoration: none;
+        }
+        .nav-mark {
+            width: 28px; height: 28px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.6rem; font-weight: 800; color: #fff;
+        }
+        .live-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent3); box-shadow: 0 0 8px var(--accent3);
+            position: relative; display: inline-block;
+        }
+        .live-dot::after {
+            content: ''; position: absolute; inset: -4px; border-radius: 50%;
+            border: 1px solid var(--accent3); animation: pulse 1.5s ease-out infinite;
+        }
+        @keyframes pulse { 0%{transform:scale(1);opacity:.6;} 100%{transform:scale(1.7);opacity:0;} }
+
+        /* PAGE */
+        .page { position: relative; z-index: 1; padding-top: 64px; }
+        .wrap {
+            min-height: calc(100vh - 64px);
+            display: flex; align-items: center; justify-content: center; padding: 60px 24px;
+        }
+        .inner { max-width: 620px; width: 100%; }
+
+        /* Progress stepper */
+        .stepper {
+            display: flex; align-items: center; gap: 0; margin-bottom: 40px;
+        }
+        .step {
+            display: flex; align-items: center; gap: 8px;
+        }
+        .step-num {
+            width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.75rem;
+        }
+        .step.done .step-num {
+            background: var(--accent3); color: #fff;
+            box-shadow: 0 0 12px rgba(16,184,128,0.3);
+        }
+        .step.active .step-num {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff; box-shadow: 0 4px 14px rgba(59,126,248,0.35);
+        }
+        .step-txt { font-size: 0.72rem; color: var(--text-muted); }
+        .step.active .step-txt { color: var(--accent); font-weight: 500; }
+        .step.done .step-txt { color: var(--accent3); }
+        .step-connector {
+            flex: 1; height: 2px; margin: 0 12px;
+            background: linear-gradient(90deg, var(--accent3), var(--accent));
+            border-radius: 1px; min-width: 40px;
+        }
+
+        /* Header */
+        .page-header { margin-bottom: 36px; }
+        h1 {
+            font-family: 'Syne', sans-serif; font-weight: 800;
+            font-size: clamp(1.9rem, 4vw, 2.8rem); letter-spacing: -0.03em;
+            color: var(--text); line-height: 1.1; margin-bottom: 10px;
+        }
+        h1 span {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .sub { font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; }
+
+        /* Form card */
+        .form-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 20px; padding: 36px; position: relative; overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .form-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+        }
+
+        /* Field */
+        .field { margin-bottom: 30px; }
+        .field-lbl {
+            display: flex; align-items: center; gap: 8px;
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem;
+            color: var(--text); margin-bottom: 12px;
+        }
+        .field-icon {
+            width: 22px; height: 22px; background: rgba(59,126,248,0.1);
+            border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.72rem;
+        }
+
+        /* Select */
+        .sel-wrap { position: relative; }
+        .sel-wrap::after {
+            content: ''; position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+            width: 0; height: 0; border-left: 5px solid transparent;
+            border-right: 5px solid transparent; border-top: 6px solid var(--text-muted); pointer-events: none;
+        }
+        select[name="target"] {
+            width: 100%; padding: 14px 40px 14px 16px;
+            background: var(--surface2); border: 1.5px solid var(--border);
+            border-radius: 12px; color: var(--text);
+            font-family: 'DM Mono', monospace; font-size: 0.88rem;
+            cursor: pointer; appearance: none; -webkit-appearance: none;
+            transition: all 0.2s ease; outline: none;
+        }
+        select[name="target"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59,126,248,0.12);
+            background: #fff;
+        }
+        select[name="target"] option { background: #fff; color: var(--text); }
+
+        /* Pills */
+        .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .pill {
+            padding: 4px 11px; background: rgba(59,126,248,0.06);
+            border: 1px solid rgba(59,126,248,0.15); border-radius: 20px;
+            font-size: 0.7rem; color: var(--text-muted); cursor: pointer; transition: all 0.15s ease;
+        }
+        .pill:hover { background: rgba(59,126,248,0.12); border-color: var(--accent); color: var(--accent); }
+        .pill.active {
+            background: rgba(59,126,248,0.12); border-color: var(--accent);
+            color: var(--accent); font-weight: 500;
+        }
+
+        /* Divider */
+        .divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+        /* Type cards */
+        .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .type-card { position: relative; cursor: pointer; }
+        .type-card input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+        .type-lbl {
+            display: block; padding: 22px 20px;
+            background: var(--surface2); border: 2px solid var(--border);
+            border-radius: 16px; cursor: pointer; transition: all 0.25s ease; text-align: center;
+        }
+        .type-lbl:hover {
+            border-color: rgba(59,126,248,0.4);
+            background: #f0f4ff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59,126,248,0.1);
+        }
+        .type-card input:checked + .type-lbl {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(59,126,248,0.06), rgba(124,92,252,0.04));
+            box-shadow: 0 6px 24px rgba(59,126,248,0.15);
+        }
+        .type-icon { font-size: 2.2rem; margin-bottom: 12px; display: block; }
+        .type-title {
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.92rem;
+            color: var(--text); margin-bottom: 5px; transition: color 0.2s;
+        }
+        .type-card input:checked + .type-lbl .type-title { color: var(--accent); }
+        .type-desc { font-size: 0.72rem; color: var(--text-muted); line-height: 1.45; }
+        .type-badge {
+            display: inline-block; font-size: 0.6rem; letter-spacing: 0.1em;
+            padding: 2px 8px; border-radius: 20px; margin-top: 8px; font-family: 'DM Mono', monospace;
+        }
+        .badge-cls { background: rgba(124,92,252,0.1); color: var(--accent2); border: 1px solid rgba(124,92,252,0.2); }
+        .badge-reg { background: rgba(249,115,22,0.1); color: var(--accent4); border: 1px solid rgba(249,115,22,0.2); }
+        .type-check {
+            position: absolute; top: 12px; right: 12px;
+            width: 20px; height: 20px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.2s; font-size: 0.6rem; color: #fff;
+            box-shadow: 0 2px 8px rgba(59,126,248,0.4);
+        }
+        .type-card input:checked ~ .type-check { opacity: 1; }
+
+        /* Submit */
+        .btn-run {
+            width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 16px; border: none; border-radius: 12px; cursor: pointer;
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.04em;
+            background: linear-gradient(135deg, var(--accent), #1d4ed8); color: #fff;
+            box-shadow: 0 4px 20px rgba(59,126,248,0.35); transition: all 0.2s ease;
+        }
+        .btn-run:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(59,126,248,0.45); }
+        .btn-run svg { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+        .back-link {
+            display: flex; align-items: center; gap: 6px; justify-content: center;
+            color: var(--text-muted); font-size: 0.8rem; text-decoration: none;
+            margin-top: 20px; transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--accent); }
+        .back-link svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        @keyframes fadeUp { from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);} }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .fu{animation:fadeUp .6s ease both;} .d1{animation-delay:.1s;} .d2{animation-delay:.2s;} .d3{animation-delay:.3s;}
+
+        ::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-track{background:var(--bg);} ::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:3px;}
+    </style>
+</head>
+<body>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <nav>
+        <a href="/" class="nav-logo">
+            <div class="nav-mark">ML</div>
+            ML Evaluator
+        </a>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span class="live-dot"></span>
+            <span style="font-size:0.72rem;color:var(--text-muted);">Ready</span>
+        </div>
+    </nav>
+
+    <div class="page">
+        <div class="wrap">
+            <div class="inner">
+
+                <!-- Stepper -->
+                <div class="stepper fu">
+                    <div class="step done">
+                        <div class="step-num">✓</div>
+                        <span class="step-txt">Upload</span>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step active">
+                        <div class="step-num">2</div>
+                        <span class="step-txt">Configure</span>
+                    </div>
+                </div>
+
+                <!-- Header -->
+                <div class="page-header fu d1">
+                    <h1>Configure your<br><span>evaluation.</span></h1>
+                    <p class="sub">Choose which column to predict and the type of ML problem you're working with. We'll handle the rest.</p>
+                </div>
+
+                <!-- Form -->
+                <div class="form-card fu d2">
+                    <form method="POST" action="/evaluate" id="cfg-form">
+
+                        <!-- Target Column -->
+                        <div class="field">
+                            <div class="field-lbl">
+                                <div class="field-icon">🎯</div>
+                                Target Column
+                            </div>
+                            <div class="sel-wrap">
+                                <select name="target" id="target-sel">
+                                    {% for col in columns %}
+                                    <option value="{{ col }}">{{ col }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="pills" id="pills">
+                                {% for col in columns %}
+                                <span class="pill" data-col="{{ col }}" onclick="selectCol('{{ col }}')">{{ col }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- Problem Type -->
+                        <div class="field" style="margin-bottom:0;">
+                            <div class="field-lbl">
+                                <div class="field-icon">⚡</div>
+                                Problem Type
+                            </div>
+                            <div class="type-grid">
+                                <div class="type-card">
+                                    <input type="radio" name="problem_type" value="classification" id="cls" checked>
+                                    <label class="type-lbl" for="cls">
+                                        <span class="type-icon">📊</span>
+                                        <div class="type-title">Classification</div>
+                                        <div class="type-desc">Predict discrete categories or class labels.</div>
+                                        <span class="type-badge badge-cls">CATEGORICAL</span>
+                                    </label>
+                                    <div class="type-check">✓</div>
+                                </div>
+                                <div class="type-card">
+                                    <input type="radio" name="problem_type" value="regression" id="reg">
+                                    <label class="type-lbl" for="reg">
+                                        <span class="type-icon">📈</span>
+                                        <div class="type-title">Regression</div>
+                                        <div class="type-desc">Predict continuous numeric values or ranges.</div>
+                                        <span class="type-badge badge-reg">CONTINUOUS</span>
+                                    </label>
+                                    <div class="type-check">✓</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <button type="submit" class="btn-run" id="run-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                            Run Evaluation
+                        </button>
+                    </form>
+                </div>
+
+                <a href="/" class="back-link fu d3">
+                    <svg width="14" height="14" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    Back to Upload
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sel = document.getElementById('target-sel');
+
+        function selectCol(col) {
+            sel.value = col;
+            document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.col === col));
+        }
+
+        sel.addEventListener('change', () => selectCol(sel.value));
+        selectCol(sel.value);
+
+        document.getElementById('cfg-form').addEventListener('submit', () => {
+            const b = document.getElementById('run-btn');
+            b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Running…';
+        });
+    </script>
+</body>
+</html>
